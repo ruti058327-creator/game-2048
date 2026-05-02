@@ -1,0 +1,44 @@
+<!DOCTYPE html> <!-- מגדיר לדפדפן שמדובר במסמך HTML5 עדכני[cite: 1] -->
+<html lang="he" dir="rtl"> <!-- קובע את שפת הדף לעברית ואת כיוון התצוגה מימין לשמאל[cite: 1] -->
+<head>
+    <meta charset="UTF-8"> <!-- מבטיח תמיכה מלאה בכל התווים בעברית ובסימנים מיוחדים -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- מתאים את רוחב הדף למסכי טלפונים ניידים -->
+    <title>2048 - כניסה</title> <!-- הכותרת שתופיע בלשונית של הדפדפן -->
+    <link rel="stylesheet" href="styles/style.css"> <!-- מקשר את קובץ ה-CSS שאחראי על העיצוב הוויזואלי של הפרויקט[cite: 2] -->
+</head>
+<body class="home-page"> <!-- גוף הדף עם מחלקה ייעודית לצורך עיצוב ספציפי של דף הבית -->
+    <div class="main-card"> <!-- הכרטיס הלבן המרכזי שבו נמצאים כל רכיבי הכניסה -->
+        <header class="card-header"> <!-- אזור הכותרת בראש הכרטיס -->
+            <h1>ברוכים הבאים ל-2048</h1> <!-- כותרת גדולה המברכת את השחקנית -->
+        </header>
+
+        <form id="login-form" class="entry-form"> <!-- טופס קליטת נתוני שחקנית שיפעיל את המעבר למשחק -->
+            <div class="form-group"> <!-- קבוצה המאגדת תווית ושדה קלט לשם השחקנית -->
+                <label for="username">שם השחקן:</label> <!-- כותרת הסבר קטנה מעל השדה -->
+                <input type="text" id="username" required placeholder="הכנסי שם..."> <!-- שדה טקסט חובה להקלדת השם[cite: 10] -->
+            </div>
+
+            <div class="form-group"> <!-- קבוצה המאגדת תווית ותפריט בחירה לרמת קושי -->
+                <label for="difficulty">רמת קושי:</label> <!-- כותרת הסבר מעל התפריט -->
+                <select id="difficulty"> <!-- תפריט נפתח לבחירת גודל הלוח המבוקש[cite: 10] -->
+                    <option value="4">קל (4x4)</option> <!-- לוח סטנדרטי של 16 משבצות -->
+                    <option value="5">קשה (5x5)</option> <!-- לוח מאתגר יותר של 25 משבצות -->
+                </select>
+            </div>
+
+            <button type="submit" class="start-button">התחל משחק</button> <!-- כפתור שליחת הטופס שמתחיל את החוויה[cite: 10] -->
+        </form>
+
+        <nav class="card-nav"> <!-- תפריט הניווט בתחתית הכרטיס הלבן[cite: 10] -->
+            <a href="pages/instructions.html">הוראות</a> <!-- קישור לדף שמסביר את חוקי המשחק -->
+            <a href="pages/records.html">שיאים</a> <!-- קישור לדף שמציג את התוצאות הגבוהות ביותר -->
+        </nav>
+    </div>
+
+    <footer class="main-footer"> <!-- שורה תחתונה מחוץ לכרטיס עם קרדיט הפרויקט[cite: 10] -->
+        בס"ד | פרויקט סיום JavaScript | תשפ"ו
+    </footer>
+
+    <script src="./scripts/login.js"></script> <!-- טעינת קוד ה-JavaScript שמטפל בלוגיקת הכניסה ושמירת הנתונים[cite: 10] -->
+</body>
+</html>
