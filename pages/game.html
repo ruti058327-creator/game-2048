@@ -1,0 +1,24 @@
+<!DOCTYPE html> <!-- הצהרה על מסמך HTML5 תקני -->
+<html lang="he" dir="rtl"> <!-- הגדרת עברית וכיוון מימין לשמאל -->
+<head>
+    <meta charset="UTF-8"> <!-- תמיכה בתווים בעברית -->
+    <title>2048 - המשחק</title> <!-- כותרת הלשונית -->
+    <link rel="stylesheet" href="../styles/style.css"> <!-- קישור לקובץ העיצוב המרכזי -->
+</head>
+<body>
+    <div class="main-card"> <!-- הכרטיס הלבן המרכזי - וודאי שיש רק אחד כזה בדף! -->
+        <div class="game-header"> <!-- אזור כותרת המשחק הכולל נתוני שחקן וניקוד -->
+            <div class="score-container">שחקן: <span id="display-username"></span></div> <!-- הצגת שם השחקנית מהזיכרון -->
+            <div class="score-container">ניקוד: <span id="score">0</span></div> <!-- הצגת הניקוד המתעדכן -->
+        </div>
+        
+        <div id="game-container"></div> <!-- המכולה החומה של הלוח - כאן ייווצרו האריחים -->
+
+        <nav class="card-nav"> <!-- תפריט ניווט תחתון -->
+            <a href="../index.html">חזרה לתפריט</a> <!-- קישור חזרה לדף הבית -->
+            <a href="records.html">טבלת שיאים</a> <!-- קישור לדף השיאים -->
+        </nav>
+    </div>
+    <script src="../scripts/game.js"></script> <!-- טעינת הלוגיקה של המשחק -->
+</body>
+</html>
