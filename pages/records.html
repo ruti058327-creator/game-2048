@@ -1,0 +1,28 @@
+<!DOCTYPE html> <!-- הצהרה על HTML5 -->
+<html lang="he" dir="rtl"> <!-- עברית מימין לשמאל -->
+<head>
+    <meta charset="UTF-8"> <!-- קידוד עברית -->
+    <title>2048 - טבלת שיאים</title> <!-- כותרת הדף -->
+    <link rel="stylesheet" href="../styles/style.css"> <!-- קישור לעיצוב המרכזי -->
+</head>
+<body>
+    <div class="main-card"> <!-- שימוש במבנה הכרטיס המרכזי -->
+        <header class="card-header">
+            <h1>טבלת שיאים</h1> <!-- כותרת הדף -->
+        </header>
+        <table class="records-table"> <!-- יצירת טבלה להצגת הנתונים שנשמרו -->
+            <thead>
+                <tr>
+                    <th>שם שחקן</th> <!-- עמודה לשם השחקנית -->
+                    <th>ניקוד</th> <!-- עמודה לניקוד שהושג -->
+                </tr>
+            </thead>
+            <tbody id="records-body"></tbody> <!-- הגוף הריק של הטבלה שימולא על ידי ה-JavaScript -->
+        </table>
+        <nav class="card-nav">
+            <a href="../index.html">חזרה לכניסה</a> <!-- כפתור חזרה לדף הראשי -->
+        </nav>
+    </div>
+    <script src="../scripts/records.js"></script> <!-- טעינת הסקריפט ששולף נתונים מהזיכרון וממלא את הטבלה -->
+</body>
+</html>
