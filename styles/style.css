@@ -1,0 +1,106 @@
+/* ייבוא גופן Assistant מגוגל פונטס למראה נקי ומודרני */
+@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+
+body {
+    background-color: #faf8ef; /* צבע הרקע הבז' המזוהה עם משחק 2048 המקורי */
+    font-family: 'Assistant', sans-serif; /* החלת הגופן שייבאנו על כל הדף */
+    display: flex; /* שימוש ב-Flexbox כדי לאפשר מרכוז אלמנטים */
+    flex-direction: column; /* סידור האלמנטים אחד מתחת לשני (כרטיס ואז פוטר) */
+    align-items: center; /* מרכוז אופקי של כל התוכן במרכז המסך */
+    justify-content: center; /* מרכוז אנכי של התוכן במרכז גובה המסך */
+    min-height: 100vh; /* מבטיח שגוף הדף יתפוס לפחות את כל גובה התצוגה */
+    margin: 0; /* איפוס שולי הדפדפן כדי למנוע רווחים מיותרים בקצוות */
+    padding: 20px; /* רווח פנימי קטן כדי שהתוכן לא ייצמד לקצוות במכשירים קטנים */
+    direction: rtl; /* קביעת כיוון כתיבה מימין לשמאל עבור עברית */
+    box-sizing: border-box; /* מבטיח שה-Padding לא יגדיל את הרוחב הכולל של האלמנטים */
+}
+
+.main-card {
+    background-color: #ffffff; /* רקע לבן לכרטיס המרכזי */
+    padding: 30px; /* רווח פנימי בתוך הכרטיס הלבן */
+    border-radius: 12px; /* עיגול פינות הכרטיס למראה נעים */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05); /* הוספת צל עדין מתחת לכרטיס ליצירת עומק */
+    width: 100%; /* תפיסת רוחב מקסימלי אפשרי */
+    max-width: 450px; /* הגבלת רוחב הכרטיס כדי שלא יימתח מדי במסכים רחבים */
+    box-sizing: border-box; /* שמירה על מידות הכרטיס למרות ה-Padding */
+    text-align: center; /* מרכוז הטקסט בתוך הכרטיס */
+    display: flex; /* שימוש ב-Flexbox לסידור פנימי של חלקי הכרטיס */
+    flex-direction: column; /* סידור האלמנטים בתוך הכרטיס מלמעלה למטה */
+    gap: 20px; /* יצירת רווח קבוע של 20 פיקסלים בין כל אלמנט בתוך הכרטיס */
+    position: relative; /* הגדרה שמאפשרת לאלמנטים בתוכו להתמקם ביחס אליו */
+}
+
+.entry-form {
+    display: flex; /* סידור שדות הטופס במבנה Flex */
+    flex-direction: column; /* סידור שדה השם ובחירת הרמה אחד מתחת לשני */
+    gap: 20px; /* רווח בין השדות בתוך הטופס */
+    width: 100%; /* פריסת הטופס על כל רוחב הכרטיס */
+}
+
+.form-group {
+    display: flex; /* סידור תווית ושדה קלט */
+    flex-direction: column; /* הצגת התווית מעל השדה */
+    align-items: flex-start; /* הצמדת הטקסט של התוויות לימין (בגלל RTL) */
+    gap: 8px; /* רווח קטן בין התווית לבין שדה הקלט */
+    width: 100%; /* פריסה מלאה */
+}
+
+.form-group input, 
+.form-group select {
+    width: 100%; /* השדות יתפסו את כל הרווח הפנוי בתוך הכרטיס */
+    padding: 12px; /* רווח פנימי בתוך השדה להקלדה נוחה */
+    border: 2px solid #dcd9d5; /* מסגרת דקה ובהירה מסביב לשדות */
+    border-radius: 6px; /* עיגול פינות השדות */
+    font-size: 16px; /* גודל טקסט ברור בתוך השדות */
+    box-sizing: border-box; /* הבטחת רוחב אחיד ללא חריגה */
+}
+
+.start-button {
+    background-color: #8f7a66; /* הצבע החום הקלאסי של כפתורי 2048 */
+    color: #ffffff; /* צבע טקסט לבן לניגודיות טובה */
+    border: none; /* ביטול המסגרת המובנית של הכפתור */
+    padding: 15px; /* גובה הכפתור ורווח פנימי לטקסט */
+    border-radius: 6px; /* עיגול פינות הכפתור */
+    font-size: 20px; /* טקסט גדול ובולט */
+    font-weight: bold; /* הפיכת הטקסט למודגש */
+    cursor: pointer; /* שינוי סמן העכבר ליד בעת עמידה על הכפתור */
+    width: 100%; /* פריסת הכפתור על כל רוחב הכרטיס */
+}
+
+#game-container {
+    width: 360px; /* רוחב קבוע ללוח המשחק בפיקסלים */
+    height: 360px; /* גובה קבוע ללוח המשחק ליצירת ריבוע */
+    background-color: #bbada0; /* צבע הרקע של הלוח הריק */
+    border-radius: 6px; /* עיגול פינות הלוח */
+    padding: 10px; /* רווח פנימי בתוך הלוח שבו האריחים "חיים" */
+    box-sizing: border-box; /* שמירה על גודל 360 פיקסלים בדיוק */
+    margin: 10px auto; /* מרכוז הלוח בתוך הכרטיס הלבן */
+    position: relative; /* חובה עבור האריחים שבתוכו שמשתמשים במיקום מוחלט */
+    overflow: hidden; /* מבטיח שאריחים לא יבלטו החוצה בזמן תנועה */
+}
+
+.grid-cell {
+    background-color: rgba(238, 228, 218, 0.35); /* צבע בז' שקוף עבור המשבצות הריקות ברקע */
+    border-radius: 4px; /* עיגול פינות המשבצת */
+    position: absolute; /* מיקום מוחלט בתוך הלוח לפי חישוב ה-JS */
+    width: 77.5px; /* רוחב מחושב עבור לוח 4X4 */
+    height: 77.5px; /* גובה מחושב עבור לוח 4X4 */
+}
+
+.tile {
+    border-radius: 4px; /* עיגול פינות האריח עם המספר */
+    display: flex; /* שימוש ב-Flex כדי למרכז את המספר בתוך האריח */
+    align-items: center; /* מרכוז המספר אנכית */
+    justify-content: center; /* מרכוז המספר אופקית */
+    font-weight: bold; /* הדגשת המספר */
+    position: absolute; /* מאפשר לאריח להחליק על פני הלוח למיקומים שונים */
+    transition: all 150ms ease-in-out; /* הוספת אנימציה חלקה לכל שינוי (תנועה או צבע) */
+    z-index: 10; /* מבטיח שהאריח עם המספר יהיה מעל משבצות הרקע */
+    box-sizing: border-box; /* שמירה על גודל קבוע */
+}
+
+.main-footer {
+    margin-top: 20px; /* רווח בין הכרטיס הלבן לבין שורת הקרדיט */
+    color: #b9b2ab; /* צבע אפור עדין לטקסט הפוטר */
+    font-size: 14px; /* גודל טקסט קטן לפוטר */
+}
