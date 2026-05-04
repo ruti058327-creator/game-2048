@@ -1,15 +1,17 @@
-const gameState = { // אובייקט המצב המרכזי ששומר את כל נתוני המשחק בזיכרון הריצה
-    board: [], // מערך המייצג את מצב הלוח (אריחים או null)
-    score: 0, // משתנה שצובר את הניקוד
-    size: 4, // גודל הלוח שנקבע לפי בחירת המשתמשת
-    nextId: 1, // מזהה ייחודי לכל אריח כדי שה-CSS יוכל להזיז אותו בצורה חלקה
-    isOver: false, // דגל שמסמן אם המשחק הסתיים
-    timerInterval: null, // משתנה שיחזיק את ה-Interval של הטיימר כדי שנוכל לעצור אותו
-    elapsedSeconds: 0, // סופר כמה שניות עברו מתחילת המשחק
-    mergeSound: new Audio('../assets/sounds/merge.mp3') // אובייקט שמע להשמעת צליל במיזוג
+const gameState = {
+    board: [],
+    score: 0,
+    size: 4,
+    nextId: 1,
+    isOver: false,
+    hasWon: false,
+    timerInterval: null,
+    elapsedSeconds: 0,
+    mergeSound: new Audio('../sounds/merge.mp3'),
+    winSound: new Audio('../song/winSong.mp3')
 };
 
-const TILE_COLORS = { // מפת צבעים הקובעת את מראה האריח לפי המספר שבו
+const TILE_COLORS = {
     2: { bg: "#eee4da", color: "#776e65" },
     4: { bg: "#ede0c8", color: "#776e65" },
     8: { bg: "#f2b179", color: "#f9f6f2" },
@@ -23,77 +25,79 @@ const TILE_COLORS = { // מפת צבעים הקובעת את מראה האריח
     2048: { bg: "#edc22e", color: "#f9f6f2" }
 };
 
-const initGame = () => { // פונקציית האתחול - רצה ברגע שהסקריפט נטען
-    const savedName = localStorage.getItem('2048_username') || 'אורח'; // שליפת שם השחקנית מהזיכרון
-    const displayElement = document.querySelector('#display-username'); // מציאת אלמנט השם ב-HTML
-    if (displayElement) displayElement.textContent = savedName; // הצגת השם על המסך
+const initGame = () => {
+    const savedName = localStorage.getItem('2048_username') || 'אורח';
+    const displayElement = document.querySelector('#display-username');
+    if (displayElement) displayElement.textContent = savedName;
 
-    const urlParams = new URLSearchParams(window.location.search); // קריאת נתוני ה-URL
-    gameState.size = parseInt(urlParams.get('size')) || 4; // קביעת גודל הלוח לפי הבחירה
+    const urlParams = new URLSearchParams(window.location.search);
+    gameState.size = parseInt(urlParams.get('size')) || 4;
 
-    gameState.board = new Array(gameState.size * gameState.size).fill(null); // יצירת לוח ריק בזיכרון
-    gameState.score = 0; // איפוס ניקוד
-    gameState.isOver = false; // הגדרת מצב פעיל
-    gameState.elapsedSeconds = 0; // איפוס שעון השניות
+    gameState.board = new Array(gameState.size * gameState.size).fill(null);
+    gameState.score = 0;
+    gameState.isOver = false;
+    gameState.hasWon = false;
+    gameState.elapsedSeconds = 0;
 
-    gameState.mergeSound.load(); // טעינה מוקדמת של הצליל
+    gameState.mergeSound.load();
+    gameState.winSound.load();
     
-    startTimer(); // הפעלת שעון הזמן
-    createBoardUI(); // בניית הרשת הכהה בלוח
-    addRandomTile(); // הוספת אריח ראשון
-    addRandomTile(); // הוספת אריח שני
-    renderBoard(); // ציור האריחים על המסך
+    startTimer();
+    createBoardUI();
+    addRandomTile();
+    addRandomTile();
+    renderBoard();
 };
 
-const startTimer = () => { // פונקציה שמנהלת את ריצת הזמן
-    if (gameState.timerInterval) clearInterval(gameState.timerInterval); // ניקוי טיימר קודם אם קיים
-    const timerElement = document.querySelector('#timer'); // מציאת אלמנט הטיימר ב-HTML
+const startTimer = () => {
+    if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+    const timerElement = document.querySelector('#timer');
     
-    gameState.timerInterval = setInterval(() => { // יצירת לולאה שרצה בכל שנייה בדיוק
-        if (!gameState.isOver) { // רק אם המשחק לא נגמר
-            gameState.elapsedSeconds++; // הוספת שנייה אחת לספירה
-            const minutes = Math.floor(gameState.elapsedSeconds / 60).toString().padStart(2, '0'); // חישוב דקות
-            const seconds = (gameState.elapsedSeconds % 60).toString().padStart(2, '0'); // חישוב שניות
-            timerElement.textContent = `${minutes}:${seconds}`; // עדכון התצוגה בפורמט 00:00
+    gameState.timerInterval = setInterval(() => {
+        if (!gameState.isOver) {
+            gameState.elapsedSeconds++;
+            const minutes = Math.floor(gameState.elapsedSeconds / 60).toString().padStart(2, '0');
+            const seconds = (gameState.elapsedSeconds % 60).toString().padStart(2, '0');
+            timerElement.textContent = `${minutes}:${seconds}`;
         }
-    }, 1000); // 1000 מילי-שניות שוות לשנייה אחת
+    }, 1000);
 };
 
-const createBoardUI = () => { // יוצרת את משבצות הרקע הסטטיות
-    const container = document.querySelector('#game-container'); // מציאת הלוח ב-HTML
-    container.innerHTML = ''; // ניקוי תוכן קודם למניעת כפילויות
-    const cellSize = (360 - (10 * 2) - (10 * (gameState.size - 1))) / gameState.size; // חישוב גודל משבצת
+const createBoardUI = () => {
+    const container = document.querySelector('#game-container');
+    container.innerHTML = '';
+    const cellSize = (360 - (10 * 2) - (10 * (gameState.size - 1))) / gameState.size;
 
-    for (let r = 0; r < gameState.size; r++) { // לולאת שורות
-        for (let c = 0; c < gameState.size; c++) { // לולאת עמודות
-            const cell = document.createElement('div'); // יצירת אלמנט DIV
-            cell.className = 'grid-cell'; // הצמדת עיצוב
+    for (let r = 0; r < gameState.size; r++) {
+        for (let c = 0; c < gameState.size; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
             cell.style.width = `${cellSize}px`;
             cell.style.height = `${cellSize}px`;
-            cell.style.top = `${10 + r * (cellSize + 10)}px`; // מיקום אנכי
-            cell.style.left = `${10 + (gameState.size - 1 - c) * (cellSize + 10)}px`; // מיקום אופקי (RTL)
-            container.appendChild(cell); // הוספה ללוח
+            cell.style.top = `${10 + r * (cellSize + 10)}px`;
+            cell.style.left = `${10 + (gameState.size - 1 - c) * (cellSize + 10)}px`;
+            container.appendChild(cell);
         }
     }
 };
 
-const renderBoard = () => { // מעדכנת את התצוגה הוויזואלית של האריחים הזזים
+const renderBoard = () => {
     const container = document.querySelector('#game-container');
     const scoreDisplay = document.querySelector('#score');
     const cellSize = (360 - (10 * 2) - (10 * (gameState.size - 1))) / gameState.size;
 
-    const existingTiles = container.querySelectorAll('.tile'); // אריחים שכרגע על המסך
-    const currentIds = gameState.board.filter(t => t !== null).map(t => t.id); // מזהים שצריכים להישאר
+    const existingTiles = container.querySelectorAll('.tile');
+    const currentIds = gameState.board.filter(t => t !== null).map(t => t.id);
     
-    existingTiles.forEach(tile => { // הסרת אריחים שכבר לא במערך הזיכרון
+    existingTiles.forEach(tile => {
         if (!currentIds.includes(parseInt(tile.dataset.id))) tile.remove();
     });
 
-    gameState.board.forEach((tile, index) => { // מעבר על המערך בזיכרון וציורו
+    gameState.board.forEach((tile, index) => {
         if (tile !== null) {
             let tileElement = container.querySelector(`.tile[data-id="${tile.id}"]`);
             
-            if (!tileElement) { // אם האריח חדש
+            if (!tileElement) {
                 tileElement = document.createElement('div');
                 tileElement.className = 'tile';
                 tileElement.dataset.id = tile.id;
@@ -110,18 +114,30 @@ const renderBoard = () => { // מעדכנת את התצוגה הוויזואלי
             
             const styles = TILE_COLORS[tile.value] || { bg: "#3c3a32", color: "#f9f6f2" };
             
-            tileElement.style.top = `${top}px`; // עדכון מיקום (ה-CSS יבצע אנימציה)
+            tileElement.style.top = `${top}px`;
             tileElement.style.left = `${left}px`;
-            tileElement.textContent = tile.value; // הצגת המספר
-            tileElement.style.backgroundColor = styles.bg; // צבע רקע
-            tileElement.style.color = styles.color; // צבע טקסט
+            tileElement.textContent = tile.value;
+            tileElement.style.backgroundColor = styles.bg;
+            tileElement.style.color = styles.color;
+
+            if (tile.value === 2048 && !gameState.hasWon) {
+                handleWin();
+            }
         }
     });
 
-    scoreDisplay.textContent = gameState.score; // עדכון הניקוד בראש הדף
+    scoreDisplay.textContent = gameState.score;
 };
 
-const addRandomTile = () => { // הוספת אריח 2 או 4 במיקום פנוי
+const handleWin = () => {
+    gameState.hasWon = true;
+    gameState.winSound.play().catch(() => {});
+    setTimeout(() => {
+        alert("כל הכבוד! הגעת ל-2048 וניצחת!");
+    }, 500);
+};
+
+const addRandomTile = () => {
     const emptyIndices = gameState.board
         .map((val, idx) => val === null ? idx : null)
         .filter(val => val !== null);
@@ -135,7 +151,7 @@ const addRandomTile = () => { // הוספת אריח 2 או 4 במיקום פנ�
     }
 };
 
-const slide = (row) => { // לוגיקת המיזוג של שורה בודדת
+const slide = (row) => {
     let filteredRow = row.filter(tile => tile !== null);
     let mergedInThisSlide = false;
 
@@ -151,7 +167,7 @@ const slide = (row) => { // לוגיקת המיזוג של שורה בודדת
     return { newRow: filteredRow, merged: mergedInThisSlide };
 };
 
-const move = (direction) => { // הפונקציה שמגיבה לחיצי המקלדת
+const move = (direction) => {
     if (gameState.isOver) return;
     let hasChanged = false;
     let anyMergeOccurred = false;
@@ -178,25 +194,25 @@ const move = (direction) => { // הפונקציה שמגיבה לחיצי המק
     }
 
     if (hasChanged) {
-        if (anyMergeOccurred) { // אם היה מיזוג - השמעת צליל
+        if (anyMergeOccurred) {
             gameState.mergeSound.currentTime = 0;
             gameState.mergeSound.play().catch(() => {});
         }
-        addRandomTile(); // הוספת אריח חדש אחרי תנועה
-        renderBoard(); // עדכון ויזואלי
-        if (checkGameOver()) { // בדיקת סיום משחק
+        addRandomTile();
+        renderBoard();
+        if (checkGameOver()) {
             gameState.isOver = true;
-            clearInterval(gameState.timerInterval); // עצירת השעון
-            saveFinalScore(); // שמירת התוצאה והזמן
+            clearInterval(gameState.timerInterval);
+            saveFinalScore();
             setTimeout(() => {
-                alert(`המשחק נגמר! ניקוד: ${gameState.score}, זמן: ${document.querySelector('#timer').textContent}`);
+                alert(`המשחק נגמר! ניקוד: ${gameState.score}`);
                 window.location.href = '../index.html';
             }, 300);
         }
     }
 };
 
-const checkGameOver = () => { // בדיקה האם נגמרו המהלכים
+const checkGameOver = () => {
     if (gameState.board.includes(null)) return false;
     const size = gameState.size;
     for (let i = 0; i < gameState.board.length; i++) {
@@ -211,28 +227,26 @@ const checkGameOver = () => { // בדיקה האם נגמרו המהלכים
     return true;
 };
 
-const saveFinalScore = () => { // שמירת הניקוד והזמן בזיכרון המקומי
+const saveFinalScore = () => {
     const currentName = localStorage.getItem('2048_username') || 'אורח';
     const records = JSON.parse(localStorage.getItem('2048_records')) || [];
-    const timeStr = document.querySelector('#timer').textContent; // שליפת הזמן הסופי מהמסך
-    
+    const timeStr = document.querySelector('#timer').textContent;
     const newRecord = {
         name: currentName,
         score: gameState.score,
-        time: timeStr, // הוספת עמודת הזמן לאובייקט השיא
+        time: timeStr,
         date: new Date().toLocaleDateString()
     };
-    
-    records.push(newRecord); // הוספה לרשימה
-    records.sort((a, b) => b.score - a.score); // מיון לפי ניקוד גבוה
-    localStorage.setItem('2048_records', JSON.stringify(records.slice(0, 10))); // שמירת 10 הטובים
+    records.push(newRecord);
+    records.sort((a, b) => b.score - a.score);
+    localStorage.setItem('2048_records', JSON.stringify(records.slice(0, 10)));
 };
 
-document.addEventListener('keydown', (e) => { // האזנה למקלדת
+document.addEventListener('keydown', (e) => {
     if (e.key.includes('Arrow')) {
         e.preventDefault();
         move(e.key.replace('Arrow', '').toLowerCase());
     }
 });
 
-initGame(); // הפעלה ראשונית של המשחק
+initGame();
