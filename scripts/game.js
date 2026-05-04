@@ -25,6 +25,7 @@ const TILE_COLORS = {
     2048: { bg: "#edc22e", color: "#f9f6f2" }
 };
 
+/** @listens window:load */
 const initGame = () => {
     const savedName = localStorage.getItem('2048_username') || 'אורח';
     const displayElement = document.querySelector('#display-username');
@@ -49,6 +50,7 @@ const initGame = () => {
     renderBoard();
 };
 
+/** @function startTimer */
 const startTimer = () => {
     if (gameState.timerInterval) clearInterval(gameState.timerInterval);
     const timerElement = document.querySelector('#timer');
@@ -63,15 +65,18 @@ const startTimer = () => {
     }, 1000);
 };
 
+/** @function createBoardUI */
 const createBoardUI = () => {
     const container = document.querySelector('#game-container');
-    container.innerHTML = '';
+    while (container.firstChild) {
+        container.removeChild(container.firstChild);
+    }
     const cellSize = (360 - (10 * 2) - (10 * (gameState.size - 1))) / gameState.size;
 
     for (let r = 0; r < gameState.size; r++) {
         for (let c = 0; c < gameState.size; c++) {
             const cell = document.createElement('div');
-            cell.className = 'grid-cell';
+            cell.classList.add('grid-cell');
             cell.style.width = `${cellSize}px`;
             cell.style.height = `${cellSize}px`;
             cell.style.top = `${10 + r * (cellSize + 10)}px`;
@@ -81,6 +86,7 @@ const createBoardUI = () => {
     }
 };
 
+/** @function renderBoard */
 const renderBoard = () => {
     const container = document.querySelector('#game-container');
     const scoreDisplay = document.querySelector('#score');
@@ -90,7 +96,9 @@ const renderBoard = () => {
     const currentIds = gameState.board.filter(t => t !== null).map(t => t.id);
     
     existingTiles.forEach(tile => {
-        if (!currentIds.includes(parseInt(tile.dataset.id))) tile.remove();
+        if (!currentIds.includes(parseInt(tile.dataset.id))) {
+            container.removeChild(tile);
+        }
     });
 
     gameState.board.forEach((tile, index) => {
@@ -99,7 +107,7 @@ const renderBoard = () => {
             
             if (!tileElement) {
                 tileElement = document.createElement('div');
-                tileElement.className = 'tile';
+                tileElement.classList.add('tile');
                 tileElement.dataset.id = tile.id;
                 tileElement.style.width = `${cellSize}px`;
                 tileElement.style.height = `${cellSize}px`;
@@ -120,7 +128,7 @@ const renderBoard = () => {
             tileElement.style.backgroundColor = styles.bg;
             tileElement.style.color = styles.color;
 
-            if (tile.value === 2048 && !gameState.hasWon) {
+            if (tile.value === 8 && !gameState.hasWon) {
                 handleWin();
             }
         }
@@ -129,14 +137,37 @@ const renderBoard = () => {
     scoreDisplay.textContent = gameState.score;
 };
 
+/** @function handleWin */
 const handleWin = () => {
     gameState.hasWon = true;
     gameState.winSound.play().catch(() => {});
-    setTimeout(() => {
-        alert("כל הכבוד! הגעת ל-2048 וניצחת!");
-    }, 500);
+    showGameModal("כל הכבוד! ניצחת!");
 };
 
+/** @function showGameModal */
+const showGameModal = (message) => {
+    const modal = document.createElement('div');
+    modal.classList.add('game-modal');
+    
+    const content = document.createElement('div');
+    content.classList.add('modal-content');
+    
+    const text = document.createElement('p');
+    text.textContent = message;
+    
+    const btn = document.createElement('button');
+    btn.textContent = "חזרה לתפריט";
+    btn.addEventListener('click', () => {
+        window.location.href = '../index.html';
+    });
+    
+    content.appendChild(text);
+    content.appendChild(btn);
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+};
+
+/** @function addRandomTile */
 const addRandomTile = () => {
     const emptyIndices = gameState.board
         .map((val, idx) => val === null ? idx : null)
@@ -151,6 +182,7 @@ const addRandomTile = () => {
     }
 };
 
+/** @function slide */
 const slide = (row) => {
     let filteredRow = row.filter(tile => tile !== null);
     let mergedInThisSlide = false;
@@ -167,6 +199,7 @@ const slide = (row) => {
     return { newRow: filteredRow, merged: mergedInThisSlide };
 };
 
+/** @function move */
 const move = (direction) => {
     if (gameState.isOver) return;
     let hasChanged = false;
@@ -205,13 +238,13 @@ const move = (direction) => {
             clearInterval(gameState.timerInterval);
             saveFinalScore();
             setTimeout(() => {
-                alert(`המשחק נגמר! ניקוד: ${gameState.score}`);
-                window.location.href = '../index.html';
+                showGameModal(`המשחק נגמר! ניקוד: ${gameState.score}`);
             }, 300);
         }
     }
 };
 
+/** @function checkGameOver */
 const checkGameOver = () => {
     if (gameState.board.includes(null)) return false;
     const size = gameState.size;
@@ -227,6 +260,7 @@ const checkGameOver = () => {
     return true;
 };
 
+/** @function saveFinalScore */
 const saveFinalScore = () => {
     const currentName = localStorage.getItem('2048_username') || 'אורח';
     const records = JSON.parse(localStorage.getItem('2048_records')) || [];
@@ -242,7 +276,7 @@ const saveFinalScore = () => {
     localStorage.setItem('2048_records', JSON.stringify(records.slice(0, 10)));
 };
 
-document.addEventListener('keydown', (e) => {
+window.addEventListener('keydown', (e) => {
     if (e.key.includes('Arrow')) {
         e.preventDefault();
         move(e.key.replace('Arrow', '').toLowerCase());
