@@ -1,26 +1,37 @@
-const displayRecords = () => { // פונקציה שבונה את טבלת השיאים ב-HTML
-    const recordsBody = document.querySelector('#records-body'); // מציאת גוף הטבלה
-    const scores = JSON.parse(localStorage.getItem('2048_records')) || []; // שליפת הנתונים מהזיכרון
+/**
+ * @fileoverview מנהל את הצגת טבלת השיאים השמורה ב-LocalStorage.
+ */
+
+/**
+ * @function displayRecords
+ * @description שולף את נתוני השיאים, ממיין אותם ומציג אותם בטבלה ב-DOM.
+ * @returns {void}
+ */
+const displayRecords = () => {
+    const recordsBody = document.querySelector('#records-body');
+    const scores = JSON.parse(localStorage.getItem('2048_records')) || [];
     
-    recordsBody.innerHTML = ''; // ניקוי הטבלה לפני מילוי חדש
+    while (recordsBody.firstChild) {
+        recordsBody.removeChild(recordsBody.firstChild);
+    }
     
-    scores.forEach(record => { // מעבר על כל שיא ברשימה
-        const row = document.createElement('tr'); // יצירת שורה חדשה
+    scores.forEach(record => {
+        const row = document.createElement('tr');
         
-        const nameCell = document.createElement('td'); // תא לשם
+        const nameCell = document.createElement('td');
         nameCell.textContent = record.name;
         
-        const scoreCell = document.createElement('td'); // תא לניקוד
+        const scoreCell = document.createElement('td');
         scoreCell.textContent = record.score;
 
-        const timeCell = document.createElement('td'); // תא חדש עבור הזמן
-        timeCell.textContent = record.time || "---"; // הצגת הזמן שנשמר (או סימון אם אין)
+        const timeCell = document.createElement('td');
+        timeCell.textContent = record.time || "---";
         
-        row.appendChild(nameCell); // הוספת התאים לשורה בסדר הנכון
+        row.appendChild(nameCell);
         row.appendChild(scoreCell);
         row.appendChild(timeCell);
-        recordsBody.appendChild(row); // הוספת השורה המלאה לטבלה ב-HTML
+        recordsBody.appendChild(row);
     });
 };
 
-displayRecords(); // הפעלה אוטומטית ברגע שהדף נטען
+displayRecords();

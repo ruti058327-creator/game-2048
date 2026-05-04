@@ -1,17 +1,29 @@
-document.addEventListener('DOMContentLoaded', () => { // ממתין שה-HTML יסיים להיטען לפני הרצת הקוד
-    const loginForm = document.querySelector('#login-form'); // מוצא את אלמנט הטופס ב-HTML
-    const nameInput = document.querySelector('#username'); // מוצא את שדה הזנת השם
-    const levelSelect = document.querySelector('#difficulty'); // מוצא את תפריט בחירת רמת הקושי
+/**
+ * @fileoverview מנהל את לוגיקת הכניסה והגדרות השחקן בדף הבית.
+ */
 
-    loginForm.addEventListener('submit', (event) => { // מאזין לאירוע לחיצה על כפתור "התחל משחק"
-        event.preventDefault(); // עוצר את רענון הדף האוטומטי שקורה כששולחים טופס
-        const playerName = nameInput.value.trim(); // שומר את השם שהוקלד ומנקה רווחים מיותרים
-        const boardSize = levelSelect.value; // שומר את גודל הלוח שנבחר (4 או 5)
+/**
+ * @function initLogin
+ * @description מאזין לאירוע טעינת ה-DOM ומגדיר את המאזין לשליחת הטופס.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    const loginForm = document.querySelector('#login-form');
+    const nameInput = document.querySelector('#username');
+    const levelSelect = document.querySelector('#difficulty');
 
-        localStorage.setItem('2048_username', playerName); // שומר את שם השחקנית בזיכרון של הדפדפן לשימוש עתידי
-        localStorage.setItem('2048_size', boardSize); // שומר את גודל הלוח שנבחר בזיכרון הדפדפן
+    /**
+     * @event loginForm#submit
+     * @description מטפל בשמירת נתוני המשתמש והעברתם לדף המשחק דרך URL Parameters.
+     * @param {Event} event - אובייקט האירוע של שליחת הטופס.
+     */
+    loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const playerName = nameInput.value.trim();
+        const boardSize = levelSelect.value;
 
-        // מעביר את השחקנית לדף המשחק ומוסיף את גודל הלוח כפרמטר בכתובת (size=4)
-        window.location.href = './pages/game.html?size=' + boardSize; 
+        localStorage.setItem('2048_username', playerName);
+        localStorage.setItem('2048_size', boardSize);
+
+        window.location.href = './pages/game.html?size=' + boardSize;
     });
 });
