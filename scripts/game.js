@@ -1,7 +1,6 @@
 /**
  * @fileoverview ניהול הלוגיקה המרכזית של משחק 2048.
  * הקובץ אחראי על ניהול מצב הלוח, תנועת אריחים, חישוב ניקוד, טיימר ותצוגה.
- * @author מתכנת JS בכיר - מנחה פרויקט
  */
 
 /**
@@ -31,8 +30,6 @@ const gameState = {
     timerInterval: null,
     /** @type {number} סך השניות שעברו מתחילת המשחק */
     elapsedSeconds: 0,
-    /** @type {HTMLAudioElement} אובייקט שמע המופעל בעת מיזוג אריחים */
-    mergeSound: new Audio('../sounds/merge.mp3'),
     /** @type {HTMLAudioElement} אובייקט שמע המופעל בעת הגעה ל-2048 */
     winSound: new Audio('../song/winSong.mp3')
 };
@@ -77,8 +74,7 @@ const initGame = () => {
     gameState.hasWon = false; // איפוס מצב ניצחון
     gameState.elapsedSeconds = 0; // איפוס שעון
 
-    // טעינה מראש של קבצי השמע כדי למנוע השהיה בעת ההשמעה הראשונה[cite: 7]
-    gameState.mergeSound.load();
+    // טעינה מראש של קבצי השמע כדי למנוע השהיה בעת ההשמעה הראשונה
     gameState.winSound.load();
     
     startTimer(); // הפעלת שעון הזמן
@@ -103,7 +99,7 @@ const startTimer = () => {
         if (!gameState.isOver) {
             gameState.elapsedSeconds++;
             // חישוב דקות ושניות ועיצוב המחרוזת בפורמט 00:00 בעזרת padStart
-            const minutes = Math.floor(gameState.elapsedSeconds / 60).toString().padStart(2, '0');
+            const minutes = Math.floor(gameState.elapsedSeconds / 60).toString().padStart(2, '0');// כדי להבטיח שתמיד יהיו שתי ספרות ואם לא זה מוסיף 0 לפני המספר
             const seconds = (gameState.elapsedSeconds % 60).toString().padStart(2, '0');
             timerElement.textContent = `${minutes}:${seconds}`;
         }
@@ -115,16 +111,17 @@ const startTimer = () => {
  * @description יוצרת את משבצות הרקע (grid-cells) ב-DOM. משתמשת בלולאות מקוננות למיקום מדויק.
  * @returns {void}
  */
+// יוצר לוח ריק מכניס את המשבצות לתוך הריבוע
 const createBoardUI = () => {
     const container = document.querySelector('#game-container');
-    // ניקוי הלוח ללא שימוש ב-innerHTML (איסור מפורש בהנחיות)
     while (container.firstChild) {
         container.removeChild(container.firstChild);
     }
     
     // חישוב גודל כל משבצת בהתאם לגודל הלוח והמרווחים (padding/gap)
+    //360 - 20 (padding כולל) - 10 * (מספר המרווחים בין התאים) חלקי מספר התאים בשורה
+    // ;10*2 זה המרווחים משני הצדדים של הלוח, ו-*(gameState.size - 1) זה המרווחים בין התאים עצמם *10הגודל של הרווח 
     const cellSize = (360 - (10 * 2) - (10 * (gameState.size - 1))) / gameState.size;
-
     for (let r = 0; r < gameState.size; r++) {
         for (let c = 0; c < gameState.size; c++) {
             const cell = document.createElement('div');
@@ -152,17 +149,23 @@ const renderBoard = () => {
 
     // זיהוי אריחים שכבר קיימים ב-DOM כדי למנוע יצירה מחדש של הכל (ביצועים)
     const existingTiles = container.querySelectorAll('.tile');
+    // יצירת מערך של מזהי האריחים הנוכחיים בלוח מתוך gameState.board לצורך סינכרון עם ה-DOM
+    // שימוש ב-filter ו-map (HOF) כדי לקבל רק את המזהים של האריחים הקיימים (לא null) במערך הזיכרון
     const currentIds = gameState.board.filter(t => t !== null).map(t => t.id);
     
     // הסרת אריחים מהמסך שאינם מופיעים יותר במערך הזיכרון (עקב מיזוג או תנועה)
     existingTiles.forEach(tile => {
+        // בדיקה אם מזהה האריח ב-DOM לא נמצא במערך המזהים הנוכחי של הלוח, ואם לא - הסרתו מה-DOM
         if (!currentIds.includes(parseInt(tile.dataset.id))) {
+            // הסרת האריח מה-DOM במידה והוא כבר לא קיים במערך הזיכרון
             container.removeChild(tile);
         }
     });
 
     // מעבר על המערך הראשי ויצירה/עדכון של כל אריח
     gameState.board.forEach((tile, index) => {
+        // מעבר בלולאה על כל הערכים ע"י הפקודה forEach
+        // אם התא לא ריק (כלומר יש אריח), נוודא שיש לו ייצוג ב-DOM ונעדכן את מיקומו וערכיו בהתאם
         if (tile !== null) {
             let tileElement = container.querySelector(`.tile[data-id="${tile.id}"]`);
             
@@ -170,7 +173,7 @@ const renderBoard = () => {
             if (!tileElement) {
                 tileElement = document.createElement('div');
                 tileElement.classList.add('tile');
-                tileElement.dataset.id = tile.id; // שימוש ב-dataset לשמירת מזהה[cite: 10]
+                tileElement.dataset.id = tile.id; // שימוש ב-dataset לשמירת מזהה האריח לצורך סנכרון עתידי
                 tileElement.style.width = `${cellSize}px`;
                 tileElement.style.height = `${cellSize}px`;
                 tileElement.style.fontSize = `${cellSize / 2.5}px`;
@@ -178,6 +181,7 @@ const renderBoard = () => {
             }
 
             // המרת אינדקס המערך (0-15) למיקום שורה ועמודה בלוח
+            // חישוב שורה (r) ועמודה (c) מתוך האינדקס, ואז חישוב מיקום מוחלט (top/left) לכל אריח בהתאם לגודל התאים והמרווחים
             const r = Math.floor(index / gameState.size);
             const c = index % gameState.size;
             const top = 10 + r * (cellSize + 10);
@@ -186,12 +190,15 @@ const renderBoard = () => {
             // הגדרת עיצוב (צבעים ומיקום) בהתאם לערך האריח מתוך מפת הצבעים
             const styles = TILE_COLORS[tile.value] || { bg: "#3c3a32", color: "#f9f6f2" };
             tileElement.style.top = `${top}px`;
+            // הגדרת מיקום מוחלט (Absolute Position) לכל אריח בתוך המכולה בהתאם לחישוב השורה והעמודה
             tileElement.style.left = `${left}px`;
+            // הגדרת צבע הרקע והטקסט של האריח בהתאם לערך שלו מתוך מפת הצבעים
             tileElement.textContent = tile.value;
             tileElement.style.backgroundColor = styles.bg;
             tileElement.style.color = styles.color;
 
             // בדיקת תנאי ניצחון: הגעה ל-2048 פעם אחת בסיבוב
+            // אם האריח הנוכחי הוא 2048 והמשחק עדיין לא סומן כניצחון, נפעיל את פונקציית הניצחון
             if (tile.value === 2048 && !gameState.hasWon) {
                 handleWin();
             }
@@ -209,8 +216,8 @@ const renderBoard = () => {
  */
 const handleWin = () => {
     gameState.hasWon = true; // סימון שניצחנו כדי לא להפעיל שוב את הלוגיקה במהלך המשך המשחק
-    gameState.winSound.play().catch(() => {}); // השמעת קובץ השמע מהתיקייה song[cite: 7]
-    saveFinalScore(); // שמירה מיידית של השיא בטבלת השיאים[cite: 10]
+    gameState.winSound.play().catch(() => {}); // השמעת קובץ השמע מהתיקייה song
+    saveFinalScore(); // שמירה מיידית של השיא בטבלת השיאים
     // הצגת מודאל ניצחון עם אפשרות להמשיך לשחק
     showGameModal("כל הכבוד! הגעת ל-2048!", true);
 };
@@ -225,14 +232,16 @@ const handleWin = () => {
 const showGameModal = (message, allowContinue = false) => {
     // הסרת מודאל קיים במידה ויש כזה בטעות
     const existingModal = document.querySelector('.game-modal');
+    // אם קיים מודאל כזה כבר, הסרתו לפני יצירת חדש כדי למנוע שכפול
+    // בעצם שלא יהיה הודעות כפולות אם השחקנית לוחצת על כפתור המשך כמה פעמים או אם יש באגים שגורמים להופעת מודאלים נוספים
     if (existingModal) existingModal.remove();
 
     const modal = document.createElement('div');
     modal.classList.add('game-modal'); // עיצוב רקע כהה ושקוף
-    
+    //עיצוב המודעה
     const content = document.createElement('div');
     content.classList.add('modal-content'); // עיצוב הכרטיס הלבן המרכזי
-    
+    // יצירת אלמנט פסקה להצגת ההודעה למשתמשת
     const text = document.createElement('p');
     text.textContent = message;
     content.appendChild(text);
@@ -253,11 +262,13 @@ const showGameModal = (message, allowContinue = false) => {
     menuBtn.textContent = "חזרה לתפריט";
     menuBtn.classList.add('modal-btn');
     menuBtn.addEventListener('click', () => {
-        window.location.href = '../index.html'; // שימוש ב-BOM לניווט[cite: 10]
+        window.location.href = '../index.html'; // שימוש ב-BOM לניווט
     });
     content.appendChild(menuBtn);
 
     modal.appendChild(content);
+    // הוספת המודאל ל-body כדי שהוא יופיע מעל כל התוכן הקיים
+    //עד עכשיו זה היה רק בזיכרון ועכשיו זה נהיה פיזית וגלוי למשתמש
     document.body.appendChild(modal);
 };
 
@@ -267,13 +278,14 @@ const showGameModal = (message, allowContinue = false) => {
  * @returns {void}
  */
 const addRandomTile = () => {
-    // שימוש ב-map ו-filter (HOF) למציאת אינדקסים שערכם null[cite: 10]
+    // שימוש ב-map ו-filter (HOF) למציאת אינדקסים שערכם null\
+    // מכניס למערך את כל האינדרסים ומסנן אותם עד שישארו רק הריקים
     const emptyIndices = gameState.board
         .map((val, idx) => val === null ? idx : null)
         .filter(val => val !== null);
 
     if (emptyIndices.length > 0) {
-        // הגרלת אינדקס מתוך רשימת המקומות הפנויים[cite: 10]
+        // הגרלת אינדקס מתוך רשימת המקומות הפנויים
         const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
         gameState.board[randomIndex] = {
             id: gameState.nextId++, // הקצאת מזהה ייחודי חדש
@@ -291,7 +303,9 @@ const addRandomTile = () => {
  */
 const slide = (row) => {
     // סינון אריחים קיימים מתוך השורה (הוצאת ה-null)
+    //שמירת ערכים שלא ריקים בתוך מערך חדש כדי שנוכל לעשות עליהם בדיקות
     let filteredRow = row.filter(tile => tile !== null);
+    // דגל המסמן אם בוצע מיזוג במהלך החישוב הזהך
     let mergedInThisSlide = false;
 
     // לולאה הבודקת אריחים סמוכים זהים
@@ -304,6 +318,7 @@ const slide = (row) => {
         }
     }
     // השלמת השורה ב-null עד לגודל הלוח (למשל 4)
+    // בודק אם המערך של השורה החדשה קטןמ מהאורך שורה אם כן תוסיף במקומות האלה ריק
     while (filteredRow.length < gameState.size) filteredRow.push(null);
     return { newRow: filteredRow, merged: mergedInThisSlide };
 };
@@ -316,6 +331,7 @@ const slide = (row) => {
  * @returns {void}
  */
 const move = (direction) => {
+    // אם המשחק כבר נגמר, אין צורך לבצע שום פעולה נוספת
     if (gameState.isOver) return;
     let hasChanged = false; // דגל המסמן אם בוצע שינוי כלשהו בלוח
     let anyMergeOccurred = false; // דגל המסמן אם היה מיזוג לצורך השמעת סאונד
@@ -346,10 +362,6 @@ const move = (direction) => {
 
     // אם בוצע שינוי (תנועה או מיזוג) - מעדכנים את המשחק
     if (hasChanged) {
-        if (anyMergeOccurred) {
-            gameState.mergeSound.currentTime = 0; // חזרה לתחילת הסאונד
-            gameState.mergeSound.play().catch(() => {}); // השמעת צליל מיזוג
-        }
         addRandomTile(); // הוספת אריח חדש עקב התנועה
         renderBoard(); // עדכון ויזואלי
         
@@ -382,6 +394,7 @@ const checkGameOver = () => {
         // בדיקת שכן מימין ושכן מלמטה לצורך אפשרות מיזוג עתידית
         if (col < size - 1) neighbors.push(gameState.board[i + 1]);
         if (row < size - 1) neighbors.push(gameState.board[i + size]);
+        // אם יש שכן עם אותו ערך - המשחק לא נגמר כי אפשר למזג
         if (neighbors.some(n => n && n.value === current)) return false;
     }
     return true; // הלוח מלא ואין מיזוגים אפשריים
@@ -389,15 +402,16 @@ const checkGameOver = () => {
 
 /**
  * @function saveFinalScore
- * @description מבצעת שמירה של נתוני המשחק ל-LocalStorage בפורמט אובייקט מורכב[cite: 10].
+ * @description מבצעת שמירה של נתוני המשחק ל-LocalStorage בפורמט אובייקט מורכב.
  * @returns {void}
  */
 const saveFinalScore = () => {
     const currentName = localStorage.getItem('2048_username') || 'אורח';
+    // שליפת טבלת השיאים הקיימת מה-LocalStorage או יצירת מערך חדש אם אין נתונים
     const records = JSON.parse(localStorage.getItem('2048_records')) || [];
     const timeStr = document.querySelector('#timer').textContent;
     
-    // יצירת אובייקט שיא חדש הכולל את כל הסטטיסטיקות הנדרשות[cite: 10]
+    // יצירת אובייקט שיא חדש הכולל את כל הסטטיסטיקות הנדרשות
     const newRecord = {
         name: currentName,
         score: gameState.score,
@@ -406,7 +420,7 @@ const saveFinalScore = () => {
     };
     
     records.push(newRecord);
-    // מיון מותאם אישית של מערך השיאים מהגבוה לנמוך[cite: 10]
+    // מיון מותאם אישית של מערך השיאים מהגבוה לנמוך
     records.sort((a, b) => b.score - a.score);
     // שמירת 10 התוצאות הטובות ביותר ב-LocalStorage
     localStorage.setItem('2048_records', JSON.stringify(records.slice(0, 10)));
@@ -414,11 +428,16 @@ const saveFinalScore = () => {
 
 /**
  * @event window#keydown
- * @description מאזין לאירועי מקלדת (keydown) ומניע את המשחק בעזרת החיצים[cite: 10].
+ * @description מאזין לאירועי מקלדת (keydown) ומניע את המשחק בעזרת החיצים.
  */
 window.addEventListener('keydown', (e) => {
+    // בדיקה אם המקשים שנלחצו הם חיצים (ArrowUp, ArrowDown, ArrowLeft, ArrowRight)
+    // אם כן, מניע את המשחק בכיוון המתאים על ידי קריאה לפונקציית move עם הכיוון המתורגם
+    // שימוש ב-String.replace כדי להמיר את שם המקשים לפורמט המתאים לפונקציית move (למשל "ArrowLeft" -> "left")
+    // מניע את המשחק רק אם המקשים הם חיצים, ומונע את גלילת הדף בעת שימוש בחיצים
     if (e.key.includes('Arrow')) {
-        e.preventDefault(); // מניעת גלילת הדף בעת שימוש בחיצים[cite: 10]
+        e.preventDefault(); // מניעת גלילת הדף בעת שימוש בחיצים
+        // קריאה לפונקציית move עם הכיוון המתורגם מהמקשים (למשל "ArrowLeft" -> "left")
         move(e.key.replace('Arrow', '').toLowerCase());
     }
 });
