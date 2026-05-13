@@ -9,15 +9,16 @@
  */
 const displayRecords = () => {
     const recordsBody = document.querySelector('#records-body');
+    // שליפת נתוני השיאים מ-LocalStorage או יצירת מערך ריק אם אין נתונים
     const scores = JSON.parse(localStorage.getItem('2048_records')) || [];
-    
+    //אחרי ששמתי את הנתונים אני רוצה למחוק את הלוח כדי להחזיר אותם בצורה ממוינת
     while (recordsBody.firstChild) {
         recordsBody.removeChild(recordsBody.firstChild);
     }
     
     scores.forEach(record => {
         const row = document.createElement('tr');
-        
+        // יצירת תאים עבור שם השחקן, הניקוד והזמן (אם קיים)
         const nameCell = document.createElement('td');
         nameCell.textContent = record.name;
         
@@ -26,7 +27,8 @@ const displayRecords = () => {
 
         const timeCell = document.createElement('td');
         timeCell.textContent = record.time || "---";
-        
+        // הוספת התאים לשורה והוספת השורה לטבלה
+//מקודם יצרנו רק את התאים ועכשיו אנחנו מכניסים לטבלה
         row.appendChild(nameCell);
         row.appendChild(scoreCell);
         row.appendChild(timeCell);

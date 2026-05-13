@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('2048_username', playerName);
         localStorage.setItem('2048_size', boardSize);
-
-        window.location.href = './pages/game.html?size=' + boardSize;
+// העברת נתוני השחקן והגדרות המשחק לדף המשחק דרך URL Parameters
+        window.location.href = './pages/play.html?size=' + boardSize;
     });
 });

@@ -21,6 +21,7 @@ const gameState = {
     /** @type {number} גודל הלוח (4x4 או 5x5) שנקבע לפי בחירת המשתמשת */
     size: 4,
     /** @type {number} מונה מזהים ייחודיים כדי להבטיח שלכל אריח ב-DOM יהיה ID שונה */
+    // כל פעם שנוצר אריח חדש, הוא מקבל את הערך של nextId ומעלה אותו ב-1 כדי שהאריח הבא יקבל מזהה שונה
     nextId: 1,
     /** @type {boolean} דגל המסמן האם המשחק נגמר (אין יותר מהלכים) */
     isOver: false,
@@ -60,7 +61,9 @@ const TILE_COLORS = {
 const initGame = () => {
     // שליפת שם השחקנית מה-LocalStorage שהוגדר בדף הכניסה
     const savedName = localStorage.getItem('2048_username') || 'אורח';
+    // הצגת שם השחקנית בתצוגה (אם האלמנט קיים) בעזרת DOM
     const displayElement = document.querySelector('#display-username');
+    // אם האלמנט קיים, עדכון הטקסט שלו לשם השחקנית שנשמר ב-LocalStorage או "אורח" אם לא נמצא שם
     if (displayElement) displayElement.textContent = savedName;
 
     // שליפת גודל הלוח מה-URL בעזרת URLSearchParams (שימוש ב-BOM)
@@ -95,14 +98,19 @@ const startTimer = () => {
     const timerElement = document.querySelector('#timer');
     
     // שימוש ב-setInterval לביצוע פעולה מחזורית כל 1000 מילי-שניות
+    // בכל פעם שהטיימר מתעדכן, בודק אם המשחק לא נגמר, ואז מעלה את מונה השניות ומעדכן את התצוגה
+    // הפונצקציה בנויה בצורה כזאת שהלוגיקה בפסים ובסוף כתוב כל כמה זמן לקדםשזה בעצם ה1000 
     gameState.timerInterval = setInterval(() => {
         if (!gameState.isOver) {
+            // העלאת מונה השניות שעברו מאז תחילת המשחק
             gameState.elapsedSeconds++;
             // חישוב דקות ושניות ועיצוב המחרוזת בפורמט 00:00 בעזרת padStart
             const minutes = Math.floor(gameState.elapsedSeconds / 60).toString().padStart(2, '0');// כדי להבטיח שתמיד יהיו שתי ספרות ואם לא זה מוסיף 0 לפני המספר
             const seconds = (gameState.elapsedSeconds % 60).toString().padStart(2, '0');
             timerElement.textContent = `${minutes}:${seconds}`;
         }
+        // אם המשחק נגמר, עצירת הטיימר כדי לא להמשיך לעדכן את הזמן
+        //מקיים את הפוקציה אחת לאלף אלפית שניה שזה שעצם שניה
     }, 1000);
 };
 
@@ -114,6 +122,7 @@ const startTimer = () => {
 // יוצר לוח ריק מכניס את המשבצות לתוך הריבוע
 const createBoardUI = () => {
     const container = document.querySelector('#game-container');
+    // קודם מוחקים את הנתונים
     while (container.firstChild) {
         container.removeChild(container.firstChild);
     }
@@ -142,6 +151,7 @@ const createBoardUI = () => {
  * מסנכרנת בין מערך הזיכרון (gameState.board) לבין אלמנטים על המסך.
  * @returns {void}
  */
+// הפונקציה הזו היא הלב של התצוגה, היא אחראית על סנכרון המצב הזיכרון עם מה שהמשתמשת רואה על המסך
 const renderBoard = () => {
     const container = document.querySelector('#game-container');
     const scoreDisplay = document.querySelector('#score');
@@ -188,7 +198,9 @@ const renderBoard = () => {
             const left = 10 + (gameState.size - 1 - c) * (cellSize + 10);
             
             // הגדרת עיצוב (צבעים ומיקום) בהתאם לערך האריח מתוך מפת הצבעים
+            // שימוש במפת הצבעים TILE_COLORS כדי לקבל את צבע הרקע והטקסט המתאים לכל ערך אריח
             const styles = TILE_COLORS[tile.value] || { bg: "#3c3a32", color: "#f9f6f2" };
+            // הגדרת מיקום מוחלט (Absolute Position) לכל אריח בתוך המכולה בהתאם לחישוב השורה והעמודה
             tileElement.style.top = `${top}px`;
             // הגדרת מיקום מוחלט (Absolute Position) לכל אריח בתוך המכולה בהתאם לחישוב השורה והעמודה
             tileElement.style.left = `${left}px`;
@@ -229,6 +241,7 @@ const handleWin = () => {
  * @param {boolean} allowContinue - האם להציג כפתור "המשך לשחק" (במקרה של ניצחון).
  * @returns {void}
  */
+// פונקציה זו אחראית על יצירת מודאל דינמי שמציג הודעה למשתמשת עם אפשרות להמשיך לשחק או לחזור לתפריט
 const showGameModal = (message, allowContinue = false) => {
     // הסרת מודאל קיים במידה ויש כזה בטעות
     const existingModal = document.querySelector('.game-modal');
@@ -286,6 +299,7 @@ const addRandomTile = () => {
 
     if (emptyIndices.length > 0) {
         // הגרלת אינדקס מתוך רשימת המקומות הפנויים
+        // בחירת אינדקס אקראי מתוך המערך של האינדקסים הריקים כדי למקם את האריח החדש
         const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
         gameState.board[randomIndex] = {
             id: gameState.nextId++, // הקצאת מזהה ייחודי חדש
@@ -341,11 +355,14 @@ const move = (direction) => {
         let row = [];
         // בניית השורה/עמודה הרלוונטית לפי הכיוון שנבחר
         for (let j = 0; j < size; j++) {
+         //השורה הזו מוודאת שאם לחצת "למעלה", המחשב יאסוף את המספרים בטורים, ואם לחצת "שמאלה", הוא יאסוף אותם בשורות.
+            // חישוב האינדקס במערך הראשי בהתאם לכיוון התנועה: אם התנועה אופקית (left/right) נבנה שורה, אם אנכית (up/down) נבנה עמודה
             let index = (direction === 'left' || direction === 'right') ? (i * size + j) : (j * size + i);
             row.push(gameState.board[index]);
         }
 
         // התאמת כיוון המערך לביצוע לוגיקת slide תמיד מצד אחד
+        // אם התנועה היא שמאלה או למטה, נהפוך את השורה כדי שהחישוב יתבצע תמיד מימין לשמאל (או מלמטה למעלה)
         if (direction === 'left' || direction === 'down') row.reverse();
         const result = slide(row);
         if (result.merged) anyMergeOccurred = true;
@@ -392,6 +409,7 @@ const checkGameOver = () => {
         const current = gameState.board[i].value;
         const neighbors = [];
         // בדיקת שכן מימין ושכן מלמטה לצורך אפשרות מיזוג עתידית
+        // אם יש שכן מימין (כלומר לא בעמודה האחרונה) מוסיפים אותו לרשימת השכנים לבדיקה
         if (col < size - 1) neighbors.push(gameState.board[i + 1]);
         if (row < size - 1) neighbors.push(gameState.board[i + size]);
         // אם יש שכן עם אותו ערך - המשחק לא נגמר כי אפשר למזג
@@ -408,6 +426,7 @@ const checkGameOver = () => {
 const saveFinalScore = () => {
     const currentName = localStorage.getItem('2048_username') || 'אורח';
     // שליפת טבלת השיאים הקיימת מה-LocalStorage או יצירת מערך חדש אם אין נתונים
+    // טבלת השיאים נשמרת כ-JSON של מערך אובייקטים, כאשר כל אובייקט מייצג שיא עם שם, ניקוד, זמן ותאריך
     const records = JSON.parse(localStorage.getItem('2048_records')) || [];
     const timeStr = document.querySelector('#timer').textContent;
     
@@ -425,9 +444,9 @@ const saveFinalScore = () => {
     // שמירת 10 התוצאות הטובות ביותר ב-LocalStorage
     localStorage.setItem('2048_records', JSON.stringify(records.slice(0, 10)));
 };
-
+// הימנ 
 /**
- * @event window#keydown
+ * @event window#keydown 
  * @description מאזין לאירועי מקלדת (keydown) ומניע את המשחק בעזרת החיצים.
  */
 window.addEventListener('keydown', (e) => {
